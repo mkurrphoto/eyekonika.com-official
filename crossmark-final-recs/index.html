@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Final Recommendations</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0a0d;color:#e8e4dc;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0 0 44px 0;display:flex;align-items:center;justify-content:center}
+  #stage img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+  #bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#0f0f14;border-top:1px solid rgba(232,228,220,.14);font-size:13px;letter-spacing:.06em}
+  #bar button{background:none;border:1px solid rgba(232,228,220,.25);color:inherit;border-radius:4px;padding:4px 12px;cursor:pointer;font:inherit}
+  #bar button:hover{border-color:#7fb8c9;color:#7fb8c9}
+  #prog{flex:1;height:3px;background:rgba(232,228,220,.12);cursor:pointer}
+  #prog i{display:block;height:100%;width:0;background:#f4ede0}
+  #hint{opacity:.45}
+  @media(max-width:600px){#hint{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"><img id="img" alt="Slide"></div>
+<div id="bar">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <button id="next" aria-label="Next slide">&rarr;</button>
+  <span id="count"></span>
+  <div id="prog"><i></i></div>
+  <span id="hint">← → / Space · F fullscreen</span>
+  <button id="fs">Fullscreen</button>
+</div>
+<script>
+(function(){
+  var N=21, i=0, img=document.getElementById('img');
+  function pad(n){return (n<10?'0':'')+n}
+  function show(n){
+    i=Math.max(0,Math.min(N-1,n));
+    img.src='slides/s-'+pad(i+1)+'.jpg';
+    document.getElementById('count').textContent=(i+1)+' / '+N;
+    document.querySelector('#prog i').style.width=((i+1)/N*100)+'%';
+    history.replaceState(null,'','#'+(i+1));
+    [i+1,i-1].forEach(function(k){if(k>=0&&k<N)new Image().src='slides/s-'+pad(k+1)+'.jpg'});
+  }
+  function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  document.getElementById('next').onclick=function(){show(i+1)};
+  document.getElementById('fs').onclick=fs;
+  document.getElementById('prog').onclick=function(e){show(Math.floor(e.offsetX/this.clientWidth*N))};
+  document.getElementById('stage').onclick=function(e){show(e.clientX<innerWidth/3?i-1:i+1)};
+  addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();show(i+1)}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();show(i-1)}
+    else if(k==='Home')show(0); else if(k==='End')show(N-1);
+    else if(k==='f'||k==='F')fs();
+  });
+  var x0=null;
+  addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',function(e){if(x0==null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)show(i+(d<0?1:-1));x0=null});
+  show((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>
